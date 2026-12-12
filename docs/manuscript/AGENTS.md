@@ -9,7 +9,7 @@ version: "0.1.0"
 This file covers manuscript-specific editing for the FABERGÉ film package:
 file roles, the `{{VARIABLE}}` token protocol, figure protocol, and the
 section-modification workflow. Repository-wide agent rules live in
-[`../docs/agent_instructions.md`](../docs/agent_instructions.md).
+[`../agent_instructions.md`](../agent_instructions.md).
 
 ## File inventory
 

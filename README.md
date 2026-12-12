@@ -66,7 +66,7 @@ Everything under `src/octopussy/`, one line each:
 | `concealment_sweep.py` | Concealed-device sweep: seeded Poisson detector simulation, median-filtered background, Poisson-normalized z-score anomaly map and local-maximum hotspots, fused with per-category shape/mass anomaly screening of a cargo manifest. |
 | `source_locator.py` | Radiation source localization: damped Gauss–Newton weighted nonlinear least squares recovers the emitter's position and intensity from the sweep, with approximate positional uncertainty from the inverse normal matrix. |
 | `mission.py` | The single `bond_api` seam — the `MissionProvider` implementation, the six-pipeline `run_faberge` driver, provenance, and the gadget registry. |
-| `manuscript_variables.py` | Hydrates every manuscript token from `manuscript/config.yaml` plus a live mission run, and resolves the manuscript tree in strict mode. |
+| `manuscript_variables.py` | Hydrates every manuscript token from `docs/manuscript/config.yaml` plus a live mission run, and resolves the manuscript tree in strict mode. |
 | `figures/` | Deterministic matplotlib figure generation (Agg backend). |
 
 The six domain modules are pure — stdlib and numpy only, no `bond_api`, no
@@ -107,7 +107,7 @@ the above breaks cross-package discovery.
 ```
 src/octopussy/          domain core + mission adapter + figures + manuscript vars
 scripts/                thin CLIs per mission phase (brief/recon/plan/execute/debrief)
-manuscript/             numbered sections + config.yaml + references.bib
+docs/manuscript/            numbered sections + config.yaml + references.bib
 tests/                  real-data tests, no mocks
 docs/                   architecture, agent instructions, testing doctrine
 output/                 disposable, regenerated (outcome JSON, figures, resolved manuscript)
@@ -146,6 +146,7 @@ real run rather than quoted in prose here, so this file cannot go stale.
 
 ## Docs
 
+- [`docs/README.md`](docs/README.md) — the docs index and reading order
 - [`docs/agent_instructions.md`](docs/agent_instructions.md) — rules and verification checklist
 - [`docs/architecture.md`](docs/architecture.md) — module-by-module architecture
 - [`docs/testing_philosophy.md`](docs/testing_philosophy.md) — no-mock / determinism doctrine
