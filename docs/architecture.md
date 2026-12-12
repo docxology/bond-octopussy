@@ -12,7 +12,7 @@ seam where it meets the frozen `bond_api` protocol.
     v
  src/octopussy/mission.py       MissionProvider + gadget registry  [imports bond_api]
     |          |
-    |          +--> manuscript_variables.py --> manuscript/config.yaml + a live run
+    |          +--> manuscript_variables.py --> docs/manuscript/config.yaml + a live run
     |
     v
  src/octopussy/                 pure domain core  [no bond_api, no infrastructure]
@@ -178,7 +178,7 @@ under the Agg backend; `generate_all` is the single entry point and `FIGURES`
 is the canonical name list. The varnish figure pushes a sweep of true coating
 ages through `age_recovery_scatter` to show the recovered-age precision
 collapsing once the yellowing kinetics saturate. `manuscript_variables.py`
-hydrates every manuscript token from `manuscript/config.yaml` plus a live
+hydrates every manuscript token from `docs/manuscript/config.yaml` plus a live
 `run_faberge` call, and `resolve_manuscript_tree` writes the resolved sections
 to `output/manuscript/` in strict mode — an unresolved token is a hard failure,
 never a rendered brace.

@@ -90,7 +90,7 @@ def test_regeneration_is_byte_identical(tmp_path):
 def test_generate_variables_uses_config_path(tmp_path):
     import shutil
 
-    shutil.copy(ROOT / "manuscript" / "config.yaml", tmp_path / "config.yaml")
+    shutil.copy(ROOT / "docs" / "manuscript" / "config.yaml", tmp_path / "config.yaml")
     variables = mv.generate_variables(config_path=tmp_path / "config.yaml")
     assert variables["FABERGE_TITLE"].startswith("Octopussy")
 
@@ -121,7 +121,7 @@ def test_resolve_manuscript_tree_strict_rejects_unresolved(tmp_path):
 def test_live_token_cross_reference():
     """Every {{TOKEN}} in a numbered manuscript section must be generated."""
     variables = mv.generate_variables()
-    for source in sorted((ROOT / "manuscript").glob("[0-9][0-9]_*.md")):
+    for source in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")):
         text = source.read_text(encoding="utf-8")
         for token in TOKEN_RE.findall(text):
             assert token in variables, f"unresolved token {token} in {source.name}"
@@ -200,7 +200,7 @@ def test_generated_tokens_are_all_consumed_or_infrastructural():
     """Guard the reverse direction: a token nobody uses is dead weight."""
     variables = mv.generate_variables()
     used: set[str] = set()
-    for source in sorted((ROOT / "manuscript").glob("[0-9][0-9]_*.md")):
+    for source in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")):
         used.update(TOKEN_RE.findall(source.read_text(encoding="utf-8")))
     unused = sorted(set(variables) - used)
     assert unused == [], f"tokens generated but never referenced by a section: {unused}"
@@ -211,7 +211,7 @@ CITE_RE = re.compile(r"@([A-Za-z][A-Za-z0-9_:.#$%&+?<>~/-]*\d{4}[A-Za-z0-9]*)")
 
 
 def _section_text() -> str:
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "manuscript").glob("[0-9][0-9]_*.md")))
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")))
 
 
 def test_bibliography_and_citations_agree():
@@ -221,7 +221,7 @@ def test_bibliography_and_citations_agree():
     sit in the bibliography forever, which is exactly how a fabricated source
     survives.
     """
-    bib = (ROOT / "manuscript" / "references.bib").read_text(encoding="utf-8")
+    bib = (ROOT / "docs" / "manuscript" / "references.bib").read_text(encoding="utf-8")
     keys = set(BIB_KEY_RE.findall(bib))
     assert keys, "references.bib parsed to zero entries — the check would be vacuous"
 
@@ -241,7 +241,7 @@ def test_no_bare_metric_numerals_in_results_prose():
     """
     token_span = re.compile(r"\{\{[A-Z0-9_]+\}\}")
     for name in ("00_abstract.md", "03_results.md", "04_conclusion.md"):
-        text = (ROOT / "manuscript" / name).read_text(encoding="utf-8")
+        text = (ROOT / "docs" / "manuscript" / name).read_text(encoding="utf-8")
         text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         text = re.sub(r"`[^`\n]*`", "", text)
         text = re.sub(r"!\[[^\]]*\]\([^)]*\)\{[^}]*\}", "", text, flags=re.DOTALL)

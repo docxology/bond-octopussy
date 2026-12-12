@@ -30,8 +30,10 @@ measured number that could go stale.
 - **Build/test/verify command reference** — [`../AGENTS.md`](../AGENTS.md).
 - **Remaining work** — [`../TODO.md`](../TODO.md).
 - **Manuscript token protocol, figure protocol, section workflow** —
-  [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) and
-  [`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md).
+  [`manuscript/AGENTS.md`](manuscript/AGENTS.md) and
+  [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md);
+  [`manuscript/MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) records
+  the publication boundary.
 - **The frozen cross-package protocol itself** — the `bond-api` package
   (`bond_api.protocol`), recorded in this repository at `vendor/bond-api`, which
   this package consumes and must not modify.

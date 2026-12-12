@@ -89,7 +89,7 @@ ablation:
      a schedule that does not cover the routed corridor (negative control)"
 
 known_limitations:
-  # Tracked in TODO.md; stated in manuscript/07_scope_and_related_work.md.
+  # Tracked in TODO.md; stated in docs/manuscript/07_scope_and_related_work.md.
   - "no genuine period piece sits near the anachronism boundary, so the
      false-positive rate of that channel is untested"
   - "the least-modern fake in the exhibit is still half modern by weight, so the

@@ -1,7 +1,7 @@
 """Manuscript variable hydration for Octopussy: FABERGÉ.
 
-Every ``{{TOKEN}}`` in ``manuscript/[0-9]*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/[0-9]*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 live package surface and — where a metric is a measured outcome — the live
 deterministic mission run. Metrics are never hand-authored in prose: they flow
 through this module so the manuscript cannot drift from the code.
@@ -33,7 +33,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 IDENTITY = "Octopussy"
 
@@ -41,7 +41,7 @@ _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -239,7 +239,7 @@ def resolve_manuscript_tree(
     ``SYNTAX.md``). In strict mode any leftover ``{{TOKEN}}`` fails so the
     manuscript never renders with raw braces.
     """
-    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs" / "manuscript"
     output_dir = Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
     resolved: list[str] = []
     for source in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):
