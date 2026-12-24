@@ -364,6 +364,7 @@ def run_faberge(seed: int = SEED, *, trips: tuple[rolling.Trip, ...] = _ROLLING_
         localized.background,
         localized,
         SWEEP_GRID.standoff,
+        fit_background=True,
     )
     source_block = {
         "estimated_position": [round(float(p), 3) for p in localized.position],

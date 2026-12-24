@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = PROJECT_ROOT / "scripts"
 
@@ -90,3 +92,40 @@ def test_z_generate_writes_variables_and_manuscript(tmp_path):
     assert variables["FABERGE_CODENAME"] == "FABERGÉ"
     resolved = (work / "output" / "manuscript" / "00_abstract.md").read_text(encoding="utf-8")
     assert "{{" not in resolved
+
+
+def test_render_manuscript_recipe_produces_clean_html(tmp_path):
+    """The documented render path must exit 0 and resolve tokens, refs, figures."""
+    import shutil
+
+    if shutil.which("pandoc") is None:
+        pytest.skip("pandoc is not installed")
+
+    work = tmp_path / "pkg"
+    shutil.copytree(PROJECT_ROOT, work, ignore=shutil.ignore_patterns(".git", ".venv", "output", "*.egg-info"))
+    generated = subprocess.run(
+        [sys.executable, str(work / "scripts" / "z_generate_manuscript_variables.py")],
+        cwd=work,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert generated.returncode == 0, generated.stderr
+    rendered = subprocess.run(
+        [sys.executable, str(work / "scripts" / "render_manuscript.py")],
+        cwd=work,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert rendered.returncode == 0, rendered.stderr
+    html = (work / "output" / "manuscript" / "working-draft.html").read_text(encoding="utf-8")
+    assert "{{" not in html
+    assert "@fig:" not in html
+    for figure in (
+        "forgery_fingerprints.png",
+        "rail_network.png",
+        "sweep_heatmap.png",
+        "varnish_scatter.png",
+    ):
+        assert figure in html

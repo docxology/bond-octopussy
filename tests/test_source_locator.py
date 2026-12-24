@@ -112,6 +112,34 @@ def test_localization_uncertainty_positive():
     assert stdx > 0.0 and stdy > 0.0 and stdi > 0.0
 
 
+def test_localization_uncertainty_fixed_background_is_three_parameter():
+    _, positions, counts, background = _scenario()
+    mean_background = float(np.mean(background))
+    estimate = sl.gauss_newton_source(positions, counts.ravel(), mean_background, 1.0)
+    std = sl.localization_uncertainty(positions, counts.ravel(), mean_background, estimate, 1.0)
+    params = np.asarray([estimate.position[0], estimate.position[1], estimate.intensity], dtype=float)
+    jacobian = sl._numerical_jacobian(params, positions, counts.ravel(), mean_background, 1.0)
+    expected = np.sqrt(np.diag(np.linalg.inv(jacobian.T @ jacobian + sl._DAMPING * np.eye(3))))
+    assert std == pytest.approx(tuple(expected))
+
+
+def test_localization_uncertainty_free_background_is_four_parameter():
+    _, positions, counts, _ = _scenario()
+    estimate = sl.gauss_newton_source(positions, counts.ravel(), 40.0, 1.0, fit_background=True)
+    free = sl.localization_uncertainty(
+        positions, counts.ravel(), estimate.background, estimate, 1.0, fit_background=True
+    )
+    fixed = sl.localization_uncertainty(positions, counts.ravel(), estimate.background, estimate, 1.0)
+    params = np.asarray(
+        [estimate.position[0], estimate.position[1], estimate.intensity, estimate.background], dtype=float
+    )
+    jacobian = sl._numerical_jacobian_background(params, positions, counts.ravel(), 1.0)
+    expected = np.sqrt(np.diag(np.linalg.inv(jacobian.T @ jacobian + sl._DAMPING * np.eye(4))))
+    assert free == pytest.approx(tuple(expected[:3]))
+    # The free-background intensity sigma must differ from the fixed-background one.
+    assert free[2] != pytest.approx(fixed[2])
+
+
 def test_locate_from_sweep_wrapper():
     grid, _, counts, background = _scenario()
     estimate = sl.locate_from_sweep(grid, counts, background)

@@ -25,7 +25,7 @@ source_policy:
   real_data_principle: "all numeric claims are computed or measured, never invented"
 
 artifact_expectations:
-  figures: ["forgery_fingerprints.png", "rail_network.png", "sweep_heatmap.png"]
+  figures: ["forgery_fingerprints.png", "rail_network.png", "sweep_heatmap.png", "varnish_scatter.png"]
   manuscript_variables_resolved: true
   mission_outcome_json: true
 

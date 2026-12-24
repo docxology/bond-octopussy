@@ -1,6 +1,6 @@
 # Experimental setup
 
-All experiments are configured through `manuscript/config.yaml` and the module
+All experiments are configured through `docs/manuscript/config.yaml` and the module
 constants in `src/octopussy/`. The pipeline is deterministic: every random
 draw comes from `numpy.random.default_rng(seed)` with seed {{FABERGE_SEED}}.
 

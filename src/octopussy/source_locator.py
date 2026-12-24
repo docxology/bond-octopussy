@@ -331,17 +331,29 @@ def localization_uncertainty(
     background: float,
     estimate: SourceEstimate,
     standoff: float,
+    *,
+    fit_background: bool = False,
 ) -> tuple[float, float, float]:
     """Approximate parameter standard deviations from ``(JᵀWJ)⁻¹``.
 
-    Returns ``(std_x, std_y, std_intensity)``. A near-singular normal matrix
-    (degenerate detector geometry) yields large standard deviations rather
-    than a crash.
+    Returns ``(std_x, std_y, std_intensity)``. With ``fit_background=True`` the
+    covariance is taken over the four-parameter model ``(x, y, I, B)`` actually
+    fitted by :func:`gauss_newton_source`, using the estimate's fitted
+    background; otherwise it is the three-parameter ``(x, y, I)`` covariance
+    with ``background`` held fixed. A near-singular normal matrix (degenerate
+    detector geometry) yields large standard deviations rather than a crash.
     """
-    params = np.asarray([estimate.position[0], estimate.position[1], estimate.intensity], dtype=float)
-    jacobian = _numerical_jacobian(params, positions, counts, background, standoff)
+    if fit_background:
+        params = np.asarray(
+            [estimate.position[0], estimate.position[1], estimate.intensity, estimate.background],
+            dtype=float,
+        )
+        jacobian = _numerical_jacobian_background(params, positions, counts, standoff)
+    else:
+        params = np.asarray([estimate.position[0], estimate.position[1], estimate.intensity], dtype=float)
+        jacobian = _numerical_jacobian(params, positions, counts, background, standoff)
     normal = jacobian.T @ jacobian
-    covariance = np.linalg.inv(normal + _DAMPING * np.eye(3))
+    covariance = np.linalg.inv(normal + _DAMPING * np.eye(params.shape[0]))
     diag = np.maximum(np.diag(covariance), 0.0)
     std = np.sqrt(diag)
     return float(std[0]), float(std[1]), float(std[2])
