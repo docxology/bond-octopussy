@@ -80,10 +80,17 @@ class SweepGrid:
 
 @dataclass(frozen=True)
 class Hotspot:
-    """A detected radiation peak."""
+    """A detected radiation peak.
+
+    ``position`` is the detector's physical ``(x, y)`` coordinate in the
+    lattice frame (metres, the same frame as :class:`RadiationSource` and the
+    source-localization estimate), not a grid index. ``grid_index`` is the
+    ``(row, column)`` index into the count map, kept for plotting and labels.
+    """
 
     position: tuple[float, float]
     score: float  # z-score above background
+    grid_index: tuple[int, int]  # (row, column) into the count map
 
 
 @dataclass(frozen=True)
@@ -212,6 +219,7 @@ def anomaly_map(counts: np.ndarray, background: np.ndarray) -> np.ndarray:
 
 
 def detect_hotspots(
+    grid: SweepGrid,
     counts: np.ndarray,
     anomaly: np.ndarray,
     threshold: float,
@@ -222,12 +230,17 @@ def detect_hotspots(
     when its count is ``>=`` every 8-connected neighbour's count and its
     anomaly z-score equals or exceeds ``threshold``.
 
+    Each :class:`Hotspot` reports the physical detector coordinate in
+    ``position`` (mapped through ``grid``) and the ``(row, column)`` lattice
+    index in ``grid_index``.
+
     ``threshold`` is the single sensitivity knob: an earlier ``min_score``
     keyword was removed because ``score < threshold or score < min_score`` is
     exactly ``score < max(threshold, min_score)`` — two names for one dial.
     """
     counts = np.asarray(counts, dtype=float)
     anomaly = np.asarray(anomaly, dtype=float)
+    positions = grid.detector_positions().reshape(grid.nx, grid.ny, 2)
     nx, ny = counts.shape
     found: list[Hotspot] = []
     for i in range(nx):
@@ -238,7 +251,8 @@ def detect_hotspots(
             value = float(counts[i, j])
             neighbours = _neighbour_values(counts, i, j, nx, ny)
             if all(value >= nv for nv in neighbours):
-                found.append(Hotspot((float(i), float(j)), score))
+                x, y = positions[i, j]
+                found.append(Hotspot((float(x), float(y)), score, (i, j)))
     return tuple(found)
 
 

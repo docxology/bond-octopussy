@@ -84,6 +84,8 @@ def test_gauss_newton_validation():
         sl.gauss_newton_source(pos, np.zeros(3), 40.0, 1.0, max_iterations=0)
     with pytest.raises(ValueError):
         sl.gauss_newton_source(pos, np.zeros(3), 40.0, 1.0, tolerance=0.0)
+    with pytest.raises(ValueError):
+        sl.gauss_newton_source(pos, np.zeros(3), -1.0, 1.0)
 
 
 def test_gauss_newton_flat_background_stable():
@@ -115,6 +117,31 @@ def test_locate_from_sweep_wrapper():
     estimate = sl.locate_from_sweep(grid, counts, background)
     error = ((estimate.position[0] - TRUE_POS[0]) ** 2 + (estimate.position[1] - TRUE_POS[1]) ** 2) ** 0.5
     assert error < 2.0
+
+
+def test_locate_from_sweep_recovers_intensity_despite_contaminated_background():
+    """A source-contaminated background map must not bias intensity low.
+
+    The 3x3 median filter is itself inflated by the source (its mean sits well
+    above the true background of 40). Fitting the flat background as a fourth
+    parameter lets the solver recover the emitter strength instead of
+    absorbing the background bias into intensity.
+    """
+    grid, _, counts, background = _scenario()
+    assert float(np.mean(background)) > 50.0  # the naive mean really is biased high
+    estimate = sl.locate_from_sweep(grid, counts, background)
+    assert estimate.converged
+    assert estimate.background == pytest.approx(40.0, abs=8.0)
+    assert estimate.intensity == pytest.approx(INTENSITY, rel=0.15)
+
+
+def test_gauss_newton_free_background_matches_fixed_on_exact_background():
+    grid = SweepGrid((0.0, 0.0), 2.0, 10, 10)
+    positions, counts = simulate_sweep(grid, 40.0, (RadiationSource(TRUE_POS, INTENSITY),), seed=7)
+    fixed = sl.gauss_newton_source(positions, counts.ravel(), 40.0, 1.0)
+    free = sl.gauss_newton_source(positions, counts.ravel(), 40.0, 1.0, fit_background=True)
+    assert free.intensity == pytest.approx(fixed.intensity, rel=0.15)
+    assert free.background == pytest.approx(40.0, abs=8.0)
 
 
 def test_sweep_grid_satisfies_detector_lattice_protocol():

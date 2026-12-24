@@ -211,7 +211,9 @@ CITE_RE = re.compile(r"@([A-Za-z][A-Za-z0-9_:.#$%&+?<>~/-]*\d{4}[A-Za-z0-9]*)")
 
 
 def _section_text() -> str:
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")))
+    return "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md"))
+    )
 
 
 def test_bibliography_and_citations_agree():

@@ -28,13 +28,13 @@ def plot_sweep_heatmap(path: str | Path) -> None:
     positions, counts = simulate_sweep(_GRID, _BACKGROUND, (_SOURCE,), seed=_SEED)
     background = estimate_background(counts)
     anomaly = anomaly_map(counts, background)
-    hits = detect_hotspots(counts, anomaly, 3.0)
+    hits = detect_hotspots(_GRID, counts, anomaly, 3.0)
 
     fig, ax = plt.subplots(figsize=(7, 6))
     im = ax.imshow(counts, origin="lower", aspect="auto", cmap="inferno")
     fig.colorbar(im, ax=ax, label="count rate (cps)")
     for hit in hits:
-        i, j = int(hit.position[0]), int(hit.position[1])
+        i, j = hit.grid_index
         ax.plot(j, i, "o", color="cyan", ms=10, mec="white", mew=1.2)
     ax.set_title("Concealed-device sweep: radiation count rates")
     ax.set_xlabel("detector column")

@@ -187,7 +187,10 @@ def test_min_cost_flow_with_arc_cancellation_is_conserving():
     )
     result = cl.min_cost_flow(net, "s", "t", 2)
     assert result.total_flow == 2
-    assert result.total_cost == 11
+    assert result.total_cost == 10
+    assert result.total_cost == sum(
+        units * net.segments[index].travel_time for index, units in result.flow_per_edge.items()
+    )
     balance: dict[str, int] = defaultdict(int)
     for idx, units in result.flow_per_edge.items():
         if units == 0:

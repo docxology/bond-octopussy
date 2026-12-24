@@ -122,6 +122,8 @@ weighted nonlinear least squares. With forward model
 Gauss–Newton iteration with damped normal equations [@marquardt1963algorithm;
 @nocedal2006numerical] and a deterministic step-halving line search minimizes
 the weighted residual; an excess-weighted-centroid start keeps the solver
-seed-free and reproducible. Inverting the normal matrix yields approximate
-positional and intensity standard deviations, so a reported fix always ships
-with the precision that justifies it.
+seed-free and reproducible. Because the sweep's median-filtered background is
+itself contaminated near a bright source, the flat background `B` is fitted as
+a fourth parameter rather than held at the map's mean. Inverting the normal
+matrix yields approximate positional and intensity standard deviations, so a
+reported fix always ships with the precision that justifies it.

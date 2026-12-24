@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev --frozen
+
+      - name: Tests with coverage gate
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Lint
+        run: uv run ruff check src/ scripts/ tests/
+
+      - name: Format
+        run: uv run ruff format --check src/ scripts/ tests/
+
+      - name: Types
+        run: uv run mypy src/ scripts/
+
+      - name: Manuscript token resolution
+        run: uv run python scripts/z_generate_manuscript_variables.py
+
+      - name: No exemplar leftovers
+        run: |
+          hits=$(rg -l "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' || true)
+          unexpected=$(printf '%s\n' "$hits" | grep -Ev '^(\./)?(README\.md|STANDALONE\.md|TODO\.md)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Unexpected exemplar references:"
+            echo "$unexpected"
+            exit 1
+          fi
+          echo "Clean"
+
+      - name: Vendor provenance
+        run: uv run python scripts/vendor.py --check
+
+      - name: Working tree is clean after gates
+        run: git status --short --untracked-files=no

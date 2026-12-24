@@ -180,12 +180,12 @@ fit's own approximate positional standard deviation is
 precision the detector geometry supports rather than in isolation. The sweep
 therefore both flags the device and fixes where it sits.
 
-The intensity estimate is a different matter and should not be read as a
-calibrated activity. Against a true emitter strength of
-{{FABERGE_SOURCE_TRUE_INTENSITY}} the fit returns
-{{FABERGE_SOURCE_INTENSITY}} — a substantial underestimate, while the position
-is recovered to centimetres. This is expected rather than anomalous:
-intensity, standoff, and the background level trade off against one another in
-an inverse-square fit, so the radial scale is poorly constrained by a
-single-plane lattice even when the centroid is sharp. The operational claim is
-therefore *where the source is*, not *how strong it is*.
+The intensity estimate is conditional on the assumed detector standoff, which
+is taken from the lattice rather than fitted. Against a true emitter strength
+of {{FABERGE_SOURCE_TRUE_INTENSITY}} the fit returns
+{{FABERGE_SOURCE_INTENSITY}}. That recovery depends on fitting the flat
+background as a fourth free parameter: the median-filtered sweep background is
+elevated near the bright source, and treating its mean as an exact baseline
+would absorb that contamination and bias the intensity low. The operational
+claim is therefore *where the source is*; the intensity is meaningful only
+under the known-standoff model.

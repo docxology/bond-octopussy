@@ -54,10 +54,12 @@ def test_run_faberge_structure():
     assert {"forgery", "logistics", "concealment", "varnish", "rolling_stock", "source_locator"} == set(results)
     assert results["forgery"]["screened"] == 4
     assert results["logistics"]["feasible"] is True
+    assert results["logistics"]["total_cost"] == 780
     assert results["concealment"]["flagged"]
     assert results["varnish"]["fake_verdict"] == "too_young"
     assert results["rolling_stock"]["trainsets"] == 2
     assert results["source_locator"]["converged"] is True
+    assert 700.0 <= results["source_locator"]["intensity"] <= 950.0
 
 
 def test_run_faberge_deterministic():

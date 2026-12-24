@@ -257,7 +257,6 @@ def min_cost_flow(
         return FlowResult({}, 0, 0)
 
     flows: dict[int, int] = {}
-    total_cost = 0
     total_flow = 0
     while total_flow < demand:
         result = _augmenting_path(network, source, sink, flows)
@@ -270,12 +269,16 @@ def min_cost_flow(
         for move in moves:
             if move >= 0:
                 flows[move] = flows.get(move, 0) + push
-                total_cost += push * network.segments[move].travel_time
             else:
                 index = -(move + 1)
                 flows[index] = flows.get(index, 0) - push
         total_flow += push
 
+    # Derive the cost from the final flow rather than accumulating per-step
+    # deltas: a reverse move cancels earlier flow, so step-wise accumulation
+    # would over-count any path that re-routes. Recomputing keeps the
+    # invariant ``total_cost == sum(flow * unit_cost)`` true by construction.
+    total_cost = sum(units * network.segments[index].travel_time for index, units in flows.items())
     return FlowResult(flows, total_cost, total_flow)
 
 
