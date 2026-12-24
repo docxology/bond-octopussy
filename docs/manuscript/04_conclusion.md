@@ -23,8 +23,8 @@ explicit cross-pipeline checks — every routed leg scheduled, the fleet at leas
 as large as the trains the flow needs — connect that fleet to the routed plan.
 Weighted Gauss–Newton localization converts the sweep's alarm into a position
 fixed to {{FABERGE_SOURCE_ERROR_M}} m, against the positional standard
-deviation the geometry supports, while leaving the source intensity
-uncalibrated.
+deviation the geometry supports, and recovers the emitter strength once the
+contaminated background estimate is fitted rather than assumed.
 
 What holds across all {{FABERGE_NUM_PIPELINES}} pipelines is narrower than
 mutual confirmation and more defensible: the forgery screen exposes the modern

@@ -122,7 +122,8 @@ which multiplies the other's spectra band-for-band) cannot silently drift.
   `simulate_sweep` (seeded Poisson draws about background plus inverse-square
   contributions), `estimate_background` (windowed median),
   `anomaly_map` (Poisson-normalized z-score), `detect_hotspots` (8-connected
-  local maxima clearing a single `threshold`).
+  local maxima clearing a single `threshold`, reporting physical detector
+  coordinates plus the lattice index).
 - Mass: `Container`, `mass_anomaly` against a per-category density/tolerance
   catalog (`CATALOG_CATEGORIES`, `CATALOG_SIZE`), yielding `MassAnomaly`.
 - Fusion: `fuse_concealment_report` ranks both channels into one
@@ -133,7 +134,10 @@ which multiplies the other's spectra band-for-band) cannot silently drift.
 - Solver: `gauss_newton_source` — numerical central-difference Jacobian,
   damped normal equations, deterministic step-halving line search, and an
   excess-weighted-centroid start (`_initial_guess`) so no random state is
-  needed. Returns `SourceEstimate` with convergence diagnostics.
+  needed. The flat background can be fitted as a fourth parameter
+  (`fit_background=True`), which `locate_from_sweep` uses so a contaminated
+  median-filtered background map cannot bias intensity low. Returns
+  `SourceEstimate` with the fitted background and convergence diagnostics.
 - Precision: `localization_uncertainty` returns approximate `(σx, σy, σI)`
   from the inverse normal matrix, so a fix always ships with its precision.
 - Interop: `locate_from_sweep` accepts any `DetectorLattice` — the structural

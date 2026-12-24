@@ -55,12 +55,13 @@ These limits follow and should be read with the results:
   field with no scattering, no attenuation through cargo, and no
   energy-resolved spectroscopy — the discriminants a real portal monitor
   depends on most.
-- **Localized intensity is not calibrated activity.** As the results show, the
-  fit recovers position to centimetres while substantially underestimating
-  emitter strength: intensity, standoff, and background trade off in an
-  inverse-square model, and a single-plane detector lattice constrains the
-  radial scale weakly. Read the localization output as a position, not as a
-  source-strength measurement.
+- **Localized intensity is conditional on the assumed standoff.** The solver
+  fits the flat background as a fourth parameter, which removes the bias from
+  the contaminated median-filtered background map, but the detector elevation
+  is taken from the lattice rather than estimated. A mis-specified standoff
+  would rescale the recovered intensity even when the position stays sharp.
+  Read the localization output primarily as a position, and its intensity as
+  conditional on the known-standoff model.
 
 ## Related work
 

@@ -82,13 +82,14 @@ class DetectorLattice(Protocol):
 
 @dataclass(frozen=True)
 class SourceEstimate:
-    """The localized source: position, intensity, and solver diagnostics."""
+    """The localized source: position, intensity, background, and diagnostics."""
 
     position: tuple[float, float]
     intensity: float
     residual_norm: float
     converged: bool
     iterations: int
+    background: float  # fitted flat background rate (or the supplied constant)
 
 
 def excess_counts(counts: np.ndarray, background: float | np.ndarray) -> np.ndarray:
@@ -160,6 +161,49 @@ def _numerical_jacobian(
     return np.asarray(np.column_stack(columns), dtype=float)
 
 
+def _weighted_residual_background(
+    params: np.ndarray,
+    positions: np.ndarray,
+    counts: np.ndarray,
+    standoff: float,
+) -> np.ndarray:
+    """Weighted residual for a parameter 4-vector ``(x, y, I, B)``."""
+    predicted = model_counts(
+        positions,
+        (float(params[0]), float(params[1])),
+        float(params[2]),
+        float(params[3]),
+        standoff,
+    )
+    weights = 1.0 / np.sqrt(np.maximum(np.asarray(counts, dtype=float), 1.0))
+    return np.asarray(weights * (np.asarray(counts, dtype=float) - predicted), dtype=float)
+
+
+def _numerical_jacobian_background(
+    params: np.ndarray,
+    positions: np.ndarray,
+    counts: np.ndarray,
+    standoff: float,
+    eps: float = _JACOBIAN_EPS,
+) -> np.ndarray:
+    """Central-difference Jacobian for a free-background fit (n x 4)."""
+    columns: list[np.ndarray] = []
+    for index in range(4):
+        plus = params.copy()
+        minus = params.copy()
+        plus[index] += eps
+        if index in (2, 3):
+            minus[index] = max(0.0, float(minus[index] - eps))
+        else:
+            minus[index] -= eps
+        derivative = (
+            _weighted_residual_background(plus, positions, counts, standoff)
+            - _weighted_residual_background(minus, positions, counts, standoff)
+        ) / (2.0 * eps)
+        columns.append(np.asarray(derivative, dtype=float))
+    return np.asarray(np.column_stack(columns), dtype=float)
+
+
 def _initial_guess(
     positions: np.ndarray,
     counts: np.ndarray,
@@ -189,12 +233,21 @@ def gauss_newton_source(
     *,
     max_iterations: int = 50,
     tolerance: float = 1e-6,
+    fit_background: bool = False,
 ) -> SourceEstimate:
     """Estimate ``(x, y, I)`` by damped Gauss–Newton on the weighted residual.
 
     Deterministic: the start is the excess-weighted centroid, the Jacobian is
     numerical central differences, the step solves the damped normal equations
     ``(JᵀJ + λI)δ = -Jᵀr`` and is halved until the residual norm decreases.
+
+    When ``fit_background`` is true, the flat background ``B`` is fitted as a
+    fourth free parameter (initialized from ``background``) rather than fixed.
+    That matters on a sweep where the background map is itself estimated and
+    can be contaminated near a bright source: a contaminated estimate would
+    otherwise be absorbed into intensity and bias it low. The default (fixed
+    background) preserves the three-parameter contract for exact-background
+    callers.
     """
     if positions.ndim != 2 or positions.shape[1] != 2 or positions.shape[0] == 0:
         raise ValueError("positions must be a non-empty (n, 2) array")
@@ -203,18 +256,39 @@ def gauss_newton_source(
         raise ValueError("counts must be a length-n vector matching positions")
     if float(np.min(counts_arr)) < 0.0:
         raise ValueError("counts must be non-negative")
+    if background < 0.0:
+        raise ValueError("background must be non-negative")
     if max_iterations <= 0 or tolerance <= 0.0:
         raise ValueError("max_iterations and tolerance must be positive")
 
-    params = _initial_guess(positions, counts_arr, background, standoff)
-    current_norm = float(np.linalg.norm(weighted_residual(params, positions, counts_arr, background, standoff)))
+    base = _initial_guess(positions, counts_arr, background, standoff)
+    if fit_background:
+        params = np.asarray([base[0], base[1], base[2], background], dtype=float)
+
+        def residual_fn(candidate: np.ndarray) -> np.ndarray:
+            return _weighted_residual_background(candidate, positions, counts_arr, standoff)
+
+        def jacobian_fn(candidate: np.ndarray) -> np.ndarray:
+            return _numerical_jacobian_background(candidate, positions, counts_arr, standoff)
+
+    else:
+        params = base
+
+        def residual_fn(candidate: np.ndarray) -> np.ndarray:
+            return weighted_residual(candidate, positions, counts_arr, background, standoff)
+
+        def jacobian_fn(candidate: np.ndarray) -> np.ndarray:
+            return _numerical_jacobian(candidate, positions, counts_arr, background, standoff)
+
+    parameter_count = params.shape[0]
+    current_norm = float(np.linalg.norm(residual_fn(params)))
     converged = False
     iteration = 0
     for iteration in range(1, max_iterations + 1):
-        jacobian = _numerical_jacobian(params, positions, counts_arr, background, standoff)
-        residual = weighted_residual(params, positions, counts_arr, background, standoff)
+        jacobian = jacobian_fn(params)
+        residual = residual_fn(params)
         normal = jacobian.T @ jacobian
-        damped = normal + _DAMPING * np.eye(3)
+        damped = normal + _DAMPING * np.eye(parameter_count)
         rhs = -(jacobian.T @ residual)
         step = np.linalg.solve(damped, rhs)
         step_norm = float(np.linalg.norm(step))
@@ -223,30 +297,31 @@ def gauss_newton_source(
             break
         candidate = params + step
         candidate[2] = max(0.0, float(candidate[2]))
-        candidate_norm = float(
-            np.linalg.norm(weighted_residual(candidate, positions, counts_arr, background, standoff))
-        )
+        if fit_background:
+            candidate[3] = max(0.0, float(candidate[3]))
+        candidate_norm = float(np.linalg.norm(residual_fn(candidate)))
         halvings = 0
         while candidate_norm >= current_norm and halvings < _MAX_LINE_SEARCH:
             step = step * 0.5
             candidate = params + step
             candidate[2] = max(0.0, float(candidate[2]))
-            candidate_norm = float(
-                np.linalg.norm(weighted_residual(candidate, positions, counts_arr, background, standoff))
-            )
+            if fit_background:
+                candidate[3] = max(0.0, float(candidate[3]))
+            candidate_norm = float(np.linalg.norm(residual_fn(candidate)))
             halvings += 1
         if candidate_norm >= current_norm:
             break  # no improvement possible; stop at the current point
         params = candidate
         current_norm = candidate_norm
 
-    final_residual = float(np.linalg.norm(weighted_residual(params, positions, counts_arr, background, standoff)))
+    final_residual = float(np.linalg.norm(residual_fn(params)))
     return SourceEstimate(
         position=(float(params[0]), float(params[1])),
         intensity=float(params[2]),
         residual_norm=final_residual,
         converged=converged,
         iterations=iteration,
+        background=float(params[3]) if fit_background else float(background),
     )
 
 
@@ -285,8 +360,10 @@ def locate_from_sweep(
     Accepts any :class:`DetectorLattice` — anything exposing
     ``detector_positions()`` and ``standoff``, e.g.
     :class:`octopussy.concealment_sweep.SweepGrid`. The per-detector
-    ``background`` map is reduced to its mean, matching the flat-background
-    forward model in :func:`model_counts`.
+    ``background`` map seeds the flat-background starting value, and the flat
+    background is fitted as a fourth free parameter: a median-filtered sweep
+    background is itself contaminated near a bright source, so treating its
+    mean as exact would bias the intensity low.
     """
     positions: np.ndarray = np.asarray(grid.detector_positions()).astype(np.float64)
     standoff = float(grid.standoff)
@@ -297,4 +374,5 @@ def locate_from_sweep(
         standoff,
         max_iterations=max_iterations,
         tolerance=tolerance,
+        fit_background=True,
     )

@@ -234,11 +234,18 @@ def run_faberge(seed: int = SEED, *, trips: tuple[rolling.Trip, ...] = _ROLLING_
     positions, counts = sweep.simulate_sweep(SWEEP_GRID, _SWEEP_BACKGROUND, (_SWEEP_SOURCE,), seed=seed)
     background = sweep.estimate_background(counts)
     anomaly = sweep.anomaly_map(counts, background)
-    hits = sweep.detect_hotspots(counts, anomaly, _SWEEP_THRESHOLD)
+    hits = sweep.detect_hotspots(SWEEP_GRID, counts, anomaly, _SWEEP_THRESHOLD)
     report = sweep.fuse_concealment_report(hits, sweep.DEFAULT_CONTAINERS)
     concealment = {
         "grid_size": SWEEP_DETECTORS,
-        "hotspots": [{"position": list(h.position), "score": round(float(h.score), 3)} for h in hits],
+        "hotspots": [
+            {
+                "position": list(h.position),
+                "grid_index": list(h.grid_index),
+                "score": round(float(h.score), 3),
+            }
+            for h in hits
+        ],
         "suspicious": [
             {"kind": e.kind, "name": e.name, "score": round(float(e.score), 3), "detail": e.detail}
             for e in report.entries
@@ -354,7 +361,7 @@ def run_faberge(seed: int = SEED, *, trips: tuple[rolling.Trip, ...] = _ROLLING_
     std_x, std_y, _ = locator.localization_uncertainty(
         SWEEP_GRID.detector_positions(),
         counts.ravel(),
-        float(np.mean(background)),
+        localized.background,
         localized,
         SWEEP_GRID.standoff,
     )
