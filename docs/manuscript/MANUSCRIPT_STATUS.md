@@ -10,7 +10,7 @@ Manuscript title: *Octopussy: FABERGÉ — Special-Agent Mission Software*.
 
 The maintained manuscript source is this directory, `docs/manuscript/`, moved
 from the repository root `manuscript/` on 2026-12-11. At revision
-`9569b3a308761389fd05c492959ee0ead92b2734` it holds 17 tracked files: the
+`9569b3a308761389fd05c492959ee0ead92b2734` it holds 18 tracked files: the
 numbered sections `00_abstract.md` through `99_references.md`, `config.yaml`
 (paper identity, keywords, render/testing toggles), `references.bib`,
 `preamble.md`, `config.yaml.example`, `layer_contract.yaml`, and the

@@ -69,6 +69,7 @@ expected_figures:
   - "forgery_fingerprints.png"
   - "rail_network.png"
   - "sweep_heatmap.png"
+  - "varnish_scatter.png"
 
 expected_tables:
   - "mission_outcome.json"

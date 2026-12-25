@@ -107,6 +107,28 @@ def test_read_artifact_returns_reading():
     assert 0.0 <= reading.uv <= 1.0
 
 
+def test_read_artifact_zero_noise_matches_forward_model():
+    artifact = fg.DEFAULT_EXHIBIT[0]
+    reading = fg.read_artifact(artifact, rng=RNG, noise_std=0.0)
+    assert np.allclose(reading.spectrum, fg.mix_spectrum(artifact.mixture))
+    assert reading.uv == pytest.approx(fg.build_uv_response(artifact.mixture))
+
+
+def test_read_artifact_uv_noise_is_independently_controllable():
+    artifact = fg.DEFAULT_EXHIBIT[0]
+    noiseless_spectrum = fg.read_artifact(artifact, rng=RNG, noise_std=0.0, uv_noise_std=0.5)
+    assert np.allclose(noiseless_spectrum.spectrum, fg.mix_spectrum(artifact.mixture))
+    assert noiseless_spectrum.uv != pytest.approx(fg.build_uv_response(artifact.mixture))
+
+
+def test_read_artifact_rejects_negative_noise():
+    artifact = fg.DEFAULT_EXHIBIT[0]
+    with pytest.raises(ValueError):
+        fg.read_artifact(artifact, rng=RNG, noise_std=-0.1)
+    with pytest.raises(ValueError):
+        fg.read_artifact(artifact, rng=RNG, uv_noise_std=-0.1)
+
+
 def test_genuine_artifacts_not_forged():
     for artifact in fg.DEFAULT_EXHIBIT[:2]:
         verdict = fg.screen_artifact(artifact, rng=np.random.default_rng(3))

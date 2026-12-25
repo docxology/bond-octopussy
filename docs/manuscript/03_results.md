@@ -52,11 +52,11 @@ be resolved out of an otherwise period-correct object, is *not* exercised by
 the shipped exhibit and this package makes no claim about it. What the exhibit
 does establish is narrower — the screen is not relying on the trivial
 all-modern signature, since the other fake is wholly modern by weight and this
-one is not. Figure @fig:forgery shows the spectral fingerprints and UV
+one is not. The figure below shows the spectral fingerprints and UV
 responses that separate the classes.
 
 ![Spectral fingerprints of a genuine vs. a forged artifact and their UV
-fluorescence responses.](figures/forgery_fingerprints.png){#fig:forgery}
+fluorescence responses.](figures/forgery_fingerprints.png)
 
 ## Varnish ageing (forgery depth)
 
@@ -111,14 +111,14 @@ screen's failure mode; but both channels observe the same synthetic exhibit
 under the same authored ground truth, so they are independent in *observable*,
 not in *sample*.
 
-That asymmetry is a property of the kinetics, not of one dataset. Figure
-@fig:varnish sweeps true coating age and shows the recovered age tracking truth
+That asymmetry is a property of the kinetics, not of one dataset. The figure
+below sweeps true coating age and shows the recovered age tracking truth
 until the film is past roughly three time constants — after which the recovered
 age scatters beyond any single reading, which is exactly why the century-old
 surface above emits every verdict the classifier can produce.
 
 ![Recovered varnish age against true coating age, showing the precision
-collapse at saturation.](figures/varnish_scatter.png){#fig:varnish}
+collapse at saturation.](figures/varnish_scatter.png)
 
 ## Cover logistics
 
@@ -129,10 +129,10 @@ total cost of {{FABERGE_LOGISTICS_COST}} unit-minutes with a makespan of
 {{FABERGE_LOGISTICS_MAKESPAN}} minutes. Against the
 {{FABERGE_LOGISTICS_DEADLINE}}-minute deadline that leaves
 {{FABERGE_LOGISTICS_SLACK}} minutes of slack, carried by
-{{FABERGE_LOGISTICS_TRAINS}} circus trains at the capacity limit. Figure
-@fig:rail plots the corridor and the routed flow.
+{{FABERGE_LOGISTICS_TRAINS}} circus trains at the capacity limit. The figure
+below plots the corridor and the routed flow.
 
-![The FABERGÉ circus rail corridor with routed flow.](figures/rail_network.png){#fig:rail}
+![The FABERGÉ circus rail corridor with routed flow.](figures/rail_network.png)
 
 ## Rolling-stock circulation (logistics depth)
 
@@ -163,10 +163,10 @@ The {{FABERGE_NUM_DETECTORS}}-detector sweep, laid out as a
 {{FABERGE_SWEEP_FLAGGED}}. The fused report ranks {{FABERGE_SWEEP_WORST}}
 highest across {{FABERGE_NUM_CONTAINERS}} screened containers, confirming a
 dense sample egg as a flagged mass anomaly — the Fabergé-egg signature of a
-small, dense concealed core. Figure @fig:sweep renders the radiation count map
+small, dense concealed core. The figure below renders the radiation count map
 with the detected hotspot.
 
-![Concealed-device sweep: radiation count rates with the detected hotspot.](figures/sweep_heatmap.png){#fig:sweep}
+![Concealed-device sweep: radiation count rates with the detected hotspot.](figures/sweep_heatmap.png)
 
 ## Source localization (sweep depth)
 

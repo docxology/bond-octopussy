@@ -116,5 +116,5 @@ quoted into prose elsewhere.
 | `test_source_locator.py` | Forward model, weighted residual, Gauss–Newton recovery and diagnostics, free-background intensity recovery against a contaminated background map, uncertainty, the `DetectorLattice` protocol, degenerate inputs. |
 | `test_mission.py` | Protocol conformance and discovery, the `PIPELINES` invariant, derived sweep constants, provenance hashing, gadget registration, debrief coverage, layer-purity source scan, the varnish↔exhibit coupling (with a flat-reference positive control), and the cross-pipeline cover check with both of its negative controls run through `run_faberge` itself. |
 | `test_manuscript_variables.py` | Config loading, token hydration, strict tree resolution, the four manuscript/bibliography gates, derived-token proofs, the no-wall-clock guard, and the byte-identical regeneration proof. |
-| `test_figures.py` | Deterministic PNG generation for all three figures. |
+| `test_figures.py` | Deterministic PNG generation for all four figures. |
 | `test_scripts_smoke.py` | Subprocess execution of every thin CLI and the artifacts each writes. |

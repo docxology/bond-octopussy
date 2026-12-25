@@ -296,3 +296,29 @@ def test_generate_variables_rejects_non_mapping_paper_section(tmp_path):
     config.write_text("paper:\n  - not\n  - a mapping\n", encoding="utf-8")
     with pytest.raises(ValueError, match="'paper' section must be a mapping"):
         mv.generate_variables(config_path=config)
+
+
+def test_validation_configs_match_live_pipelines_and_figures():
+    """The declarative configs must not drift from the code surface."""
+    import yaml
+
+    from octopussy import mission
+    from octopussy.figures import FIGURES
+
+    contract = yaml.safe_load((ROOT / "docs" / "manuscript" / "layer_contract.yaml").read_text(encoding="utf-8"))
+    domain_paths = {Path(p).name for p in contract["surfaces"]["domain_core"]["paths"]}
+    assert domain_paths == {
+        "forgery_detection.py",
+        "varnish_ageing.py",
+        "cover_logistics.py",
+        "rolling_stock.py",
+        "concealment_sweep.py",
+        "source_locator.py",
+    }
+
+    profile = yaml.safe_load((ROOT / "domain_profile.yaml").read_text(encoding="utf-8"))
+    assert tuple(profile["artifact_expectations"]["figures"]) == FIGURES
+
+    plan = yaml.safe_load((ROOT / "experiment_plan.yaml").read_text(encoding="utf-8"))
+    assert tuple(plan["mission"]["pipelines"]) == mission.PIPELINES
+    assert tuple(plan["expected_figures"]) == FIGURES

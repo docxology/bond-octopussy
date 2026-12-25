@@ -240,16 +240,24 @@ def read_artifact(
     *,
     rng: np.random.Generator,
     noise_std: float = 0.02,
+    uv_noise_std: float | None = None,
     library: dict[str, Pigment] | None = None,
 ) -> SpectrumReading:
     """Observe an artifact: a noised reflectance spectrum and a noised UV read.
 
-    The detector receives only this reading — never the true mixture.
+    Both channels receive Gaussian noise with standard deviation ``noise_std``;
+    pass ``uv_noise_std`` to give the UV channel its own spread (``0.0`` for a
+    noiseless UV reading). The detector receives only this reading — never the
+    true mixture.
     """
+    spectrum_noise = float(noise_std)
+    uv_noise = spectrum_noise if uv_noise_std is None else float(uv_noise_std)
+    if spectrum_noise < 0.0 or uv_noise < 0.0:
+        raise ValueError("noise_std and uv_noise_std must be non-negative")
     truth = mix_spectrum(artifact.mixture, library)
-    spectrum = measure_spectrum(truth, rng=rng, noise_std=noise_std)
+    spectrum = measure_spectrum(truth, rng=rng, noise_std=spectrum_noise)
     uv_true = build_uv_response(artifact.mixture, library)
-    uv = float(np.clip(uv_true + rng.normal(0.0, 0.02), 0.0, 1.0))
+    uv = float(np.clip(uv_true + rng.normal(0.0, uv_noise), 0.0, 1.0))
     return SpectrumReading(spectrum=spectrum, uv=uv, claimed_year=artifact.claimed_year)
 
 

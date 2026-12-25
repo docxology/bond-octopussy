@@ -35,19 +35,19 @@ uv run python scripts/z_generate_manuscript_variables.py
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+Regenerate first, then render the hydrated sections from `output/manuscript/`.
+The render script copies `config.yaml`, `references.bib`, and the generated
+figures into the render directory before invoking Pandoc:
 
 ```bash
-cd docs/manuscript
-pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
-  --metadata-file=config.yaml \
-  --citeproc --bibliography=references.bib \
-  [0-9][0-9]_*.md -o working-draft.pdf
+uv run python scripts/z_generate_manuscript_variables.py
+uv run python scripts/render_manuscript.py                 # HTML
+uv run python scripts/render_manuscript.py --format pdf    # PDF (XeLaTeX)
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+Prerequisites: Pandoc (with `--citeproc`) for HTML, plus a XeLaTeX
+installation for PDF. Output: `output/manuscript/working-draft.html` or
+`output/manuscript/working-draft.pdf`.
 
 ## Generated output and fixture roles
 

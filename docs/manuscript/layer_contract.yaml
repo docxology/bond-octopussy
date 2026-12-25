@@ -5,8 +5,11 @@ surfaces:
   domain_core:
     paths:
       - src/octopussy/forgery_detection.py
+      - src/octopussy/varnish_ageing.py
       - src/octopussy/cover_logistics.py
+      - src/octopussy/rolling_stock.py
       - src/octopussy/concealment_sweep.py
+      - src/octopussy/source_locator.py
     rules:
       - "pure domain logic: no infrastructure imports"
       - "no bond_api imports; importable standalone (stdlib + numpy)"

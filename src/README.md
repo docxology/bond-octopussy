@@ -12,7 +12,7 @@ mission.
 | `concealment_sweep.py` | Radiation + shape/mass anomaly concealed-device sweep. |
 | `source_locator.py` | Weighted Gauss–Newton radiation source localization. |
 | `mission.py` | Frozen `bond_api` `MissionProvider` (film `octopussy`, codename `FABERGÉ`) + gadget registration. |
-| `manuscript_variables.py` | `{{TOKEN}}` hydration from `manuscript/config.yaml` + live mission run. |
+| `manuscript_variables.py` | `{{TOKEN}}` hydration from `docs/manuscript/config.yaml` + live mission run. |
 | `figures/` | Deterministic matplotlib PNG generation. |
 
 Domain modules import only stdlib + numpy and are importable standalone (no

@@ -140,6 +140,9 @@ which multiplies the other's spectra band-for-band) cannot silently drift.
   `SourceEstimate` with the fitted background and convergence diagnostics.
 - Precision: `localization_uncertainty` returns approximate `(σx, σy, σI)`
   from the inverse normal matrix, so a fix always ships with its precision.
+  Pass `fit_background=True` to take the covariance over the fitted
+  four-parameter `(x, y, I, B)` model (the default path through
+  `locate_from_sweep`); the default three-parameter form holds `B` fixed.
 - Interop: `locate_from_sweep` accepts any `DetectorLattice` — the structural
   protocol that `SweepGrid` satisfies.
 
