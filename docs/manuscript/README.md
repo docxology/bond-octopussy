@@ -55,3 +55,12 @@ installation for PDF. Output: `output/manuscript/working-draft.html` or
 written by that script. It is git-ignored, regenerable output and never a
 source copy — edit the sections here, not there. This repository carries no
 `_template_resources/` or other fixture manuscript tree.
+
+## Public-repository standard snapshot
+
+The numbered `{{TOKEN}}` sources above remain the canonical authoring inputs
+for the repository's hydration pipeline (`scripts/z_generate_manuscript_variables.py`).
+The resolved snapshot under `resolved/` is what `docs/manuscript/config.yaml`
+lists for the docxology public-repository standard validator and renderer, so
+the manuscript can be validated without unresolved template tokens.
+

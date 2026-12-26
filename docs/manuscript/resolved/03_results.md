@@ -1,0 +1,191 @@
+# Results
+
+Executing the FABERGÉ mission (seed 7) produces the following
+measured outcomes. Every figure below is emitted by the live run; none is
+transcribed by hand.
+
+## Results at a glance
+
+| Pipeline | Measured outcome |
+|---|---|
+| Forgery detection | 4 artifacts screened, 2 flagged as forged / likely-forged |
+| Varnish dating (depth) | fresh coat rejected in 32/32 realizations; century-old surface scatters by 54.4 years |
+| Cover logistics | cost 780 unit-min, makespan 260 min, slack 140 min |
+| Rolling stock (depth) | 2 trainsets over 5 successor links, 100 deadhead min |
+| Concealment sweep | flagged hotspot@6,8, royal_egg, worst hotspot@6,8 |
+| Source localization (depth) | position error 0.046 m, positional std 0.061 m |
+
+The table collapses the six pipelines into one line each; the sections below
+read each result against its own measured uncertainty, which the table does not
+— a headline number without its error bar is not a finding.
+
+## Forgery detection
+
+The deterministic exhibit of 4 artifacts yields
+4 screened readings, of which
+2 are flagged as forged or likely-forged. Per
+artifact, the disposition and the anachronistic pigments the residual evidence
+actually attributes:
+
+| Artifact | Disposition | Score | Anachronistic pigments |
+|---|---:|---:|---|
+| tsar_egg | genuine | 0.18 | none |
+| ballet_case | genuine | 0.18 | none |
+| forged_dupe | forged | 0.54 | phthalocyanine_blue |
+| gilt_fake | likely_forged | 0.36 | cadmium_yellow |
+
+The honest period pieces score below the genuine threshold and the detector
+attributes *no* modern pigment to them — the attribution is a residual-evidence
+finding, not an abundance artifact. The all-modern composition
+*forged_dupe* carries the highest forgery score.
+
+The load-bearing case is *gilt_fake*, the least-modern
+fake in the exhibit: 50% of its mixture by
+weight post-dates its claimed year of 1888 — a chalk
+ground that is period-correct, and a cadmium yellow plus an acrylic varnish
+that are not — and the earliest offending pigment misses that date by just
+22 years. It is nonetheless flagged.
+
+"Least modern" is relative to this exhibit and nothing more. Half a mixture is
+not a trace: the harder regime, where a few percent of modern material has to
+be resolved out of an otherwise period-correct object, is *not* exercised by
+the shipped exhibit and this package makes no claim about it. What the exhibit
+does establish is narrower — the screen is not relying on the trivial
+all-modern signature, since the other fake is wholly modern by weight and this
+one is not. The figure below shows the spectral fingerprints and UV
+responses that separate the classes.
+
+![Spectral fingerprints of a genuine vs. a forged artifact and their UV
+fluorescence responses.](figures/forgery_fingerprints.png)
+
+## Varnish ageing (forgery depth)
+
+This channel dates two surfaces drawn from the same exhibit the pigment screen
+sees: *tsar_egg*, whose natural shellac has been on
+the object since its claimed 1910 manufacture, and
+*forged_dupe*, whose acrylic coat the forger applied
+recently. Each surface is observed as its unvarnished substrate reflectance
+attenuated by the varnish film; the film's transmittance is recovered by
+dividing out that reference, and the yellowing kinetics are then inverted for
+an age.
+
+Read the two results separately, because they are not equally strong.
+
+**The fresh coat is rejected decisively.** Its true age is
+3 years; the fit returns
+~2.8 years and the verdict is
+**too_young** at a claimed-era closeness of
+0.024. That is not one lucky draw: re-observing
+the same surface under 32 independent noise
+realizations gives a spread of only 0.4 years, and
+32 of 32
+realizations reject the claimed provenance.
+
+**The century-old surface is not resolved at all.** Its authored true age is
+116 years, the fit returns
+~155.5 years, and the single-draw verdict against its
+own claim is too_old. That verdict carries no
+information, and the ensemble is what shows it: across
+32 realizations of the *same* surface the recovered age
+scatters by 54.4 years, spanning
+83.1 to 299.8 years; only
+12 of 32
+land inside the ±15-year tolerance; and the ensemble
+produces 3 distinct verdicts
+(consistent×12, too_young×4, too_old×16) from one genuine object. Every
+outcome the classifier can emit is reachable from this surface by measurement
+noise alone, so which one the mission seed happens to draw says nothing about
+the object.
+
+The cause is physical rather than numerical: the yellowing kinetics saturate,
+so past roughly three time constants a further decade of ageing shifts the
+spectrum by less than the measurement noise, and the age stops being
+identifiable. A false rejection of a genuine object is therefore as available
+to this channel as a false confirmation.
+
+The honest summary of this channel is asymmetric: varnish ageing is a rejection
+instrument for recently re-varnished surfaces and is not a confirmation
+instrument for old ones. It reads film chemistry rather than pigment
+composition, so its rejection of the duplicate does not share the pigment
+screen's failure mode; but both channels observe the same synthetic exhibit
+under the same authored ground truth, so they are independent in *observable*,
+not in *sample*.
+
+That asymmetry is a property of the kinetics, not of one dataset. The figure
+below sweeps true coating age and shows the recovered age tracking truth
+until the film is past roughly three time constants — after which the recovered
+age scatters beyond any single reading, which is exactly why the century-old
+surface above emits every verdict the classifier can produce.
+
+![Recovered varnish age against true coating age, showing the precision
+collapse at saturation.](figures/varnish_scatter.png)
+
+## Cover logistics
+
+Routing 3 payload units across the
+9-segment, 8-station corridor
+from the Channel fringe to the target station, the min-cost flow resolves at a
+total cost of 780 unit-minutes with a makespan of
+260 minutes. Against the
+400-minute deadline that leaves
+140 minutes of slack, carried by
+2 circus trains at the capacity limit. The figure
+below plots the corridor and the routed flow.
+
+![The FABERGÉ circus rail corridor with routed flow.](figures/rail_network.png)
+
+## Rolling-stock circulation (logistics depth)
+
+The schedule of 7 circus trips requires only
+2 trainsets: a maximum successor matching of
+5 links (minimum path cover) resolves the
+itineraries with 100 total deadhead minutes. The
+Kuhn–Munkres depot allocation reaches a minimum total of
+38.0 minutes.
+
+Those trips are a separate scenario from the min-cost flow, so the two
+pipelines only bear on each other if something compares them. The mission
+computes that comparison and reports it. Each of the
+5 station-to-station legs the flow routes must
+appear as a scheduled circus trip — every routed leg is covered:
+True — and the trains the flow needs
+(2) must not exceed the trainsets the schedule
+fields (2): True.
+Both are computed from the live pipeline outputs, and either goes false if the
+route or the schedule changes. What the matching proves on its own is only the
+fleet size the circus schedule requires; it is these two checks, not the
+matching, that tie the cover to the routed plan.
+
+## Concealment sweep
+
+The 100-detector sweep, laid out as a
+10×10 lattice, flags
+hotspot@6,8, royal_egg. The fused report ranks hotspot@6,8
+highest across 4 screened containers, confirming a
+dense sample egg as a flagged mass anomaly — the Fabergé-egg signature of a
+small, dense concealed core. The figure below renders the radiation count map
+with the detected hotspot.
+
+![Concealed-device sweep: radiation count rates with the detected hotspot.](figures/sweep_heatmap.png)
+
+## Source localization (sweep depth)
+
+Weighted Gauss–Newton localization on the same sweep data recovers the
+concealed source to within **0.046 m** of its true
+position in 6 iterations, estimating an intensity
+of 842.4 and a weighted residual of
+10.781 (converged: True). The
+fit's own approximate positional standard deviation is
+0.061 m, so the achieved error is reported against the
+precision the detector geometry supports rather than in isolation. The sweep
+therefore both flags the device and fixes where it sits.
+
+The intensity estimate is conditional on the assumed detector standoff, which
+is taken from the lattice rather than fitted. Against a true emitter strength
+of 800 the fit returns
+842.4. That recovery depends on fitting the flat
+background as a fourth free parameter: the median-filtered sweep background is
+elevated near the bright source, and treating its mean as an exact baseline
+would absorb that contamination and bias the intensity low. The operational
+claim is therefore *where the source is*; the intensity is meaningful only
+under the known-standoff model.
