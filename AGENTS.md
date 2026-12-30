@@ -7,6 +7,9 @@ This is a BOND-suite film package in this repository
 (`bond-octopussy`, upstream <https://github.com/docxology/bond-octopussy>,
 default branch `main`). Scope is exactly this directory.
 
+Keep secrets out of the repository. Regenerate generated artifacts from source.
+Never force-push or move published tags.
+
 ## Build and test
 
 ```bash

@@ -4,6 +4,17 @@ The package is a thin protocol adapter over **six** pure domain modules. The
 domain core knows nothing about the BOND suite; `mission.py` is the single
 seam where it meets the frozen `bond_api` protocol.
 
+## Package identity and design checks
+
+The package and the mission outcome report the same development version.
+The manuscript takes its software version from `paper.version`. The date
+identifies the original report. The frozen protocol has its own version.
+
+The [scenario record](../data/faberge_scenario.yaml) preserves the declared
+conditions, outputs and limits. The [domain profile](../domain_profile.yaml)
+and [experiment plan](../experiment_plan.yaml) supply advisory controls for
+the reader build. They do not change the scenario computed by `mission.py`.
+
 ## Layers
 
 ```

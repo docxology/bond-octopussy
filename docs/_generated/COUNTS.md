@@ -6,9 +6,9 @@
 
 | Metric | Value | As of |
 |---|---|---|
-| Tests passed | 172 | 2026-12-23 |
-| Tests failed / skipped | 0 / 0 | 2026-12-23 |
-| Line+branch coverage on `src/` | 99.26 % | 2026-12-23 |
+| Tests passed | 184 | 2026-12-29 |
+| Tests failed / skipped | 0 / 0 | 2026-12-29 |
+| Line+branch coverage on `src/` | 99.26 % | 2026-12-29 |
 | Coverage gate (`--cov-fail-under`) | 90 % | — |
 | Pure domain modules | 6 | — |
 | Mission pipelines (`mission.PIPELINE_COUNT`) | 6 | — |
@@ -18,11 +18,11 @@
 
 | Check | Result | As of |
 |---|---|---|
-| `ruff check src/ scripts/ tests/` | all checks passed (rules E4, E7, E9, F) | 2026-12-23 |
-| `ruff format --check src/ scripts/ tests/` | 43 files already formatted | 2026-12-23 |
-| `mypy src/ scripts/` | no issues found in 24 source files | 2026-12-23 |
-| `scripts/vendor.py --check` | `vendor/bond-api: ok`, 0 finding(s) | 2026-12-23 |
-| Ruff version / declared width | 0.16.1 / `line-length = 120` ([`../../pyproject.toml`](../../pyproject.toml)) | 2026-12-23 |
+| `ruff check src/ scripts/ tests/` | all checks passed (rules E4, E7, E9, F) | 2026-12-29 |
+| `ruff format --check src/ scripts/ tests/` | 52 files already formatted | 2026-12-29 |
+| `mypy src/ scripts/` | no issues found in 33 source files | 2026-12-29 |
+| `scripts/vendor.py --check` | `vendor/bond-api: ok`, 0 finding(s) | 2026-12-29 |
+| Ruff version / declared width | 0.16.1 / `line-length = 120` ([`../../pyproject.toml`](../../pyproject.toml)) | 2026-12-29 |
 
 ## Per-module coverage (same run)
 
@@ -39,7 +39,7 @@
 | `figures/varnish.py` | 100.00 % |
 | `forgery_detection.py` | 100.00 % |
 | `rolling_stock.py` | 100.00 % |
-| `source_locator.py` | 97.87 % |
+| `source_locator.py` | 97.93 % |
 | `cover_logistics.py` | 96.95 % |
 
 The two modules below 100 % are tracked in

@@ -1,7 +1,7 @@
 # Abstract
 
 **Octopussy: FABERGÉ — Special-Agent Mission Software** (**Paired Detection: Spectral/UV Forgery Screening and Varnish Dating, Rail Min-Cost Flow and Trainset Circulation, Concealed-Device Sweep and Source Localization**), package
-Octopussy v0.1.0, implements three investigative
+Octopussy v2026.12.29, implements three investigative
 disciplines under the mission codename **FABERGÉ**, carried by
 6 deterministic pipelines: each discipline pairs a
 headline detector with a depth module that reads a different observable of the

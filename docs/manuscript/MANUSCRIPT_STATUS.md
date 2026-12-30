@@ -1,6 +1,6 @@
 # Manuscript Status — octopussy (FABERGÉ)
 
-Repo type: PROJECT BOND film mission package (`octopussy` 0.1.0 — a
+Repo type: PROJECT BOND film mission package (`octopussy` 2026.12.29 — a
 deterministic mission-software package for *Octopussy* (1983), mission codename
 **FABERGÉ**; Python).
 

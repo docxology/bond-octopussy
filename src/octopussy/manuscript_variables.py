@@ -106,7 +106,7 @@ def borderline_anachronism(
 
 
 def generate_variables(*, config_path: str | Path | None = None) -> dict[str, str]:
-    """Compute the full ``{{TOKEN}}`` → value mapping for the manuscript.
+    """Map each manuscript token to its computed value.
 
     No wall-clock value is emitted. A generation timestamp used to be part of
     this mapping and was written into ``output/data/manuscript_variables.json``

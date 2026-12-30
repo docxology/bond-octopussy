@@ -11,8 +11,7 @@ authors:
     given-names: Daniel Ari
     orcid: "https://orcid.org/0000-0001-6232-9096"
     affiliation: "Active Inference Institute"
-version: "0.1.0"
-date-released: "2026-08-04"
+version: "2026.12.29"
 license: MIT
 keywords:
   - artifact forgery detection
@@ -22,3 +21,14 @@ keywords:
   - mass anomaly screening
   - deterministic computation
 repository-code: "https://github.com/docxology/bond-octopussy"
+references:
+  - type: software
+    title: "Octopussy: FABERGÉ — Special-Agent Mission Software"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: "Active Inference Institute"
+    repository-code: "https://github.com/docxology/bond-octopussy"
+    version: "0.1.0"
+    date-released: "2026-08-04"

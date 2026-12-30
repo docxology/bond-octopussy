@@ -1,10 +1,18 @@
 # Changelog
 
-All notable changes to `compliance-bond-octopussy` are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Changes to `bond-octopussy` follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and [calendar versioning](docs/guides/versioning-and-releases.md).
 
 ## [Unreleased]
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Align the package, citation, mission provenance and manuscript with the
+  development version. Keep the original manuscript and citation dates.
+- Include the protocol README's linked document from the pinned revision.
+- Verify the manuscript figures against the scenario and publication records.
 
 ### Fixed
 

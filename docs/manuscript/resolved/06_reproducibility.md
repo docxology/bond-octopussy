@@ -1,7 +1,7 @@
 # Reproducibility
 
 Reproducibility is the central guarantee of this package
-(Octopussy v0.1.0).
+(Octopussy v2026.12.29).
 
 - **Fixed seed.** Every pipeline draws only from generators seeded from
   7; there is no global or untracked randomness. The three

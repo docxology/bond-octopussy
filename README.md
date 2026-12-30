@@ -2,6 +2,8 @@
 
 For the distribution version, checkout Python selection, dependency sources,
 and citation records, see [package maintenance](docs/package-maintenance.md).
+The [versioning guide](docs/guides/versioning-and-releases.md) explains how
+to cite the current development checkout and the original software.
 
 A BOND-suite film package (film *Octopussy*, 1983; mission codename
 **FABERGÉ**). It implements the film's investigative problems as six pure,

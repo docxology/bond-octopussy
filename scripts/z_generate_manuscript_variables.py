@@ -8,16 +8,16 @@ strict mode: any unresolved ``{{TOKEN}}`` in a numbered section fails it.
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# The standalone renderer needs canonical import paths and the pinned protocol.
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+sys.path.insert(1, str(PROJECT_ROOT / "vendor" / "bond-api" / "src"))
 
 from octopussy.figures import generate_all  # noqa: E402
 from octopussy.manuscript_variables import generate_variables, resolve_manuscript_tree  # noqa: E402
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:

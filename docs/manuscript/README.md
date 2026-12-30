@@ -64,3 +64,20 @@ The resolved snapshot under `resolved/` is what `docs/manuscript/config.yaml`
 lists for the docxology public-repository standard validator and renderer, so
 the manuscript can be validated without unresolved template tokens.
 
+Refresh the snapshot from the repository root on the recorded interpreter
+version. Inspect the diff before committing. The setup section records
+the Python patch version.
+
+```sh
+uv sync --locked --extra dev
+uv run --no-sync python scripts/z_generate_manuscript_variables.py
+target=docs/manuscript
+mkdir -p "$target/resolved/figures"
+cp output/manuscript/[0-9][0-9]_*.md "$target/resolved/"
+for image in forgery_fingerprints rail_network sweep_heatmap varnish_scatter
+do
+    cp "output/figures/$image.png" "$target/figures/"
+    cp "output/figures/$image.png" "$target/resolved/figures/"
+done
+uv run --no-sync python scripts/standard_render_manuscript.py --root . --validate-only
+```

@@ -1,9 +1,20 @@
 # Versioning and releases
 
-The current version is `0.1.0`. It is aligned across `pyproject.toml`
-(or the declared equivalent manifest), the package version, `CITATION.cff`,
-and the newest released heading in `CHANGELOG.md`.
+New development uses calendar versions (`YYYY.MM.DD`, with an optional
+numeric revision). The current development version is `2026.12.29`.
+Use the exact commit when citing a development checkout.
 
-Before release: run the checks in [../verification.md](../verification.md), add
-or update release notes under `docs/releases/`, and tag only with maintainer
-authorization. Never move or delete tags or minted DOIs.
+Keep `pyproject.toml`, the package and mission provenance versions, the
+local package entry in `uv.lock`, `CITATION.cff`, CodeMeta, Zenodo metadata,
+the manuscript and the newest versioned heading in `CHANGELOG.md` in sync.
+Keep the protocol dependency on its independent version and pinned revision.
+
+The `0.1.0` citation and original manuscript date are 2026-08-04. The
+[repository standard update](../releases/v0.1.0.md) on 2026-12-26 retained
+that version. The citation keeps the original date with its historical
+reference. The development entry carries no release date or DOI.
+
+Before a release, regenerate the documentation, run the
+[verification checks](../verification.md) and update `docs/releases/`.
+Tags and archival deposits require maintainer authorization. Preserve
+existing tags and minted DOIs.
