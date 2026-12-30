@@ -15,10 +15,9 @@ from __future__ import annotations
 import re
 import tomllib
 from pathlib import Path
+from typing import TypedDict
 
-VERSION_PATTERN = re.compile(
-    r"^(?:\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$"
-)
+VERSION_PATTERN = re.compile(r"^(?:\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$")
 _CITATION_VERSION = re.compile(r'^version:\s*["\']?([^"\'\s#]+)', re.MULTILINE)
 _PACKAGE_VERSION = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
 _CHANGELOG_HEADING = re.compile(r"^##\s+\[?([^\]\s]+)\]?", re.MULTILINE)
@@ -103,7 +102,14 @@ def changelog_versions(root: Path) -> list[str]:
     return versions
 
 
-def check_versioning(root: Path, package: str | None = None) -> dict[str, object]:
+class _VersionReport(TypedDict):
+    ok: bool
+    version: str | None
+    package: str | None
+    checks: list[dict[str, str]]
+
+
+def check_versioning(root: Path, package: str | None = None) -> _VersionReport:
     """Check version consistency across the repository metadata files."""
     root = Path(root).resolve()
     checks: list[dict[str, str]] = []

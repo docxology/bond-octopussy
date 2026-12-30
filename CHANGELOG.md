@@ -6,6 +6,11 @@ All notable changes to `compliance-bond-octopussy` are documented here. The form
 
 ## [Unreleased]
 
+### Fixed
+
+- Removed two obsolete manuscript links from the documentation index and
+  checked its numbered links against the source sections.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

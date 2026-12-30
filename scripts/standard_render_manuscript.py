@@ -6,15 +6,16 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from _docxology_standard.manuscript import (  # noqa: E402
-    check_manuscript,
-    render_manuscript,
-    validate_manuscript,
-)
+# Direct execution puts scripts/ on the import path. Mypy uses the repository root.
+if TYPE_CHECKING:
+    from scripts._docxology_standard.manuscript import check_manuscript, render_manuscript, validate_manuscript
+else:
+    from _docxology_standard.manuscript import check_manuscript, render_manuscript, validate_manuscript
 
 
 def _print(checks: list[dict[str, str]]) -> int:
@@ -49,10 +50,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     outputs = manifest["outputs"]
     print(f"rendered {manifest['title']} v{manifest['version']} -> {manifest['formats']}")
-    for name, digest in sorted(outputs.items()):  # type: ignore[union-attr]
+    for name, digest in sorted(outputs.items()):
         print(f"  {name}: {digest}")
     if manifest.get("skipped"):
-        print(f"  skipped: {', '.join(manifest['skipped'])}")  # type: ignore[arg-type]
+        print(f"  skipped: {', '.join(manifest['skipped'])}")
     return 0
 
 

@@ -14,7 +14,7 @@ ROOTS = ["src/octopussy"]
 VERSION = "0.1.0"
 
 
-def _summary(node: ast.AST | None) -> str:
+def _summary(node: ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef | None) -> str:
     doc = ast.get_docstring(node) if node is not None else None
     return doc.splitlines()[0].strip() if doc else ""
 

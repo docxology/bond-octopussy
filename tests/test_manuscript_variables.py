@@ -119,9 +119,16 @@ def test_resolve_manuscript_tree_strict_rejects_unresolved(tmp_path):
 
 
 def test_live_token_cross_reference():
-    """Every {{TOKEN}} in a numbered manuscript section must be generated."""
+    """The index must link every section we check for generated tokens exactly once."""
+    docs = ROOT / "docs"
+    sections = sorted((docs / "manuscript").glob("[0-9][0-9]_*.md"))
+    assert sections
+    index = (docs / "documentation-index.md").read_text(encoding="utf-8")
+    targets = re.findall(r"\]\((manuscript/[0-9]{2}_[^)/\s]+\.md)\)", index)
+    assert sorted(targets) == [section.relative_to(docs).as_posix() for section in sections]
+
     variables = mv.generate_variables()
-    for source in sorted((ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")):
+    for source in sections:
         text = source.read_text(encoding="utf-8")
         for token in TOKEN_RE.findall(text):
             assert token in variables, f"unresolved token {token} in {source.name}"
