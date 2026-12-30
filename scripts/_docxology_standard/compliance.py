@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
+from typing import TypedDict
 
 import yaml
 
@@ -74,7 +76,26 @@ def _workflow_text(root: Path) -> str:
     )
 
 
-def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
+def _profile_paths(profile: dict[str, object], key: str) -> list[str]:
+    paths = profile.get(key, [])
+    if not isinstance(paths, Iterable):
+        raise TypeError(f"compliance_profile.yaml: {key} must be iterable")
+    return [str(item) for item in paths]
+
+
+class _AuditReport(TypedDict):
+    schema: str
+    standard: str
+    standard_version: str
+    repo: str
+    root: str
+    ok: bool
+    score: dict[str, int]
+    sections: dict[str, dict[str, int]]
+    checks: list[dict[str, str]]
+
+
+def audit_repo(root: Path, package: str | None = None) -> _AuditReport:
     """Audit *root* against the docxology public-repository standard."""
     original = Path(root)
     display_name = original.name if original.name not in {"", ".", ".."} else original.resolve().name
@@ -82,18 +103,20 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
     profile = load_profile(root)
     checks: list[dict[str, str]] = []
 
-    required_files = [str(item) for item in profile.get("required_files", [])]
-    for rel in required_files:
+    for rel in _profile_paths(profile, "required_files"):
         _check(checks, f"files.required.{rel}", "required", _nonempty(root / rel), rel, "files")
-    for rel in [str(item) for item in profile.get("required_directories", [])]:
+    for rel in _profile_paths(profile, "required_directories"):
         _check(checks, f"dirs.required.{rel}", "required", (root / rel).is_dir(), rel, "layout")
-    for rel in [str(item) for item in profile.get("recommended_files", [])]:
+    for rel in _profile_paths(profile, "recommended_files"):
         _check(checks, f"files.recommended.{rel}", "recommended", _nonempty(root / rel), rel, "files")
 
     tests_dir = root / "tests"
     test_files = sorted(p for p in tests_dir.rglob("test_*.py") if p.is_file()) if tests_dir.is_dir() else []
     test_files += sorted(p for p in tests_dir.rglob("*_test.py") if p.is_file()) if tests_dir.is_dir() else []
-    minimum = int((profile.get("tests") or {}).get("minimum_test_files", 1))
+    test_config = profile.get("tests") or {}
+    if not isinstance(test_config, dict):
+        raise TypeError("compliance_profile.yaml: tests must be a mapping")
+    minimum = int(test_config.get("minimum_test_files", 1))
     _check(checks, "tests.suite", "required", len(test_files) >= minimum, f"{len(test_files)} test file(s)", "tests")
 
     workflow = _workflow_text(root)
@@ -108,7 +131,11 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
     releases = sorted((root / "docs" / "releases").glob("*.md")) if (root / "docs" / "releases").is_dir() else []
     _check(checks, "docs.releases", "recommended", bool(releases), f"{len(releases)} release note(s)", "docs")
 
-    readme = (root / "README.md").read_text(encoding="utf-8", errors="replace").lower() if _nonempty(root / "README.md") else ""
+    readme = (
+        (root / "README.md").read_text(encoding="utf-8", errors="replace").lower()
+        if _nonempty(root / "README.md")
+        else ""
+    )
     for token in ("docs/", "test", "license", "citation"):
         _check(checks, f"readme.{token}", "required", token in readme, f"README mentions {token!r}", "docs")
 
@@ -126,7 +153,7 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
     _check(checks, "api.index", "recommended", _nonempty(api_index), "docs/api/index.md generated index", "api")
 
     versioning = check_versioning(root, package)
-    for item in versioning["checks"]:  # type: ignore[index]
+    for item in versioning["checks"]:
         _check(
             checks,
             str(item["check"]),
@@ -144,7 +171,7 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
         bucket[item["status"]] += 1
     required_failed = sum(1 for c in required if c["status"] == "fail")
     recommended_warn = sum(1 for c in recommended if c["status"] == "warn")
-    report: dict[str, object] = {
+    report: _AuditReport = {
         "schema": REPORT_SCHEMA,
         "standard": str(profile.get("standard", STANDARD_NAME)),
         "standard_version": str(profile.get("standard_version", STANDARD_VERSION)),
@@ -165,7 +192,7 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
     return report
 
 
-def format_markdown(report: dict[str, object]) -> str:
+def format_markdown(report: _AuditReport) -> str:
     """Render *report* as a concise Markdown status report."""
     score = report["score"]
     assert isinstance(score, dict)
@@ -190,10 +217,10 @@ def format_markdown(report: dict[str, object]) -> str:
     return "\n".join(lines)
 
 
-def audit_fleet(base: Path) -> list[dict[str, object]]:
+def audit_fleet(base: Path) -> list[_AuditReport]:
     """Audit every git repository directly under *base* (one directory deep)."""
     base = Path(base).resolve()
-    reports: list[dict[str, object]] = []
+    reports: list[_AuditReport] = []
     if not base.is_dir():
         return reports
     for candidate in sorted(base.iterdir()):

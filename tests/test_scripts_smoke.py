@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -92,6 +93,57 @@ def test_z_generate_writes_variables_and_manuscript(tmp_path):
     assert variables["FABERGE_CODENAME"] == "FABERGÉ"
     resolved = (work / "output" / "manuscript" / "00_abstract.md").read_text(encoding="utf-8")
     assert "{{" not in resolved
+
+
+def test_standard_render_manifest(tmp_path):
+    result = _run("standard_render_manuscript.py", "--formats", "md", "--output-dir", str(tmp_path))
+    assert result.returncode == 0, result.stderr
+    manifest = json.loads((tmp_path / "render_manifest.json").read_text(encoding="utf-8"))
+    combined = tmp_path / "_combined_manuscript.md"
+    digest = hashlib.sha256(combined.read_bytes()).hexdigest()
+    assert manifest["outputs"] == {combined.name: digest}
+    assert manifest["formats"] == ["md"]
+    assert manifest["skipped"] == []
+    assert f"{combined.name}: {digest}" in result.stdout
+
+
+def test_compliance_profile_and_failed_checks(tmp_path):
+    (tmp_path / "compliance_profile.yaml").write_text(
+        "required_files: [compliance_profile.yaml]\n"
+        "required_directories: [tests]\n"
+        "recommended_files: [extra.md]\n"
+        "tests: {minimum_test_files: 2}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_only.py").touch()
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    (manuscript / "config.yaml").write_text("paper: 42\n", encoding="utf-8")
+    result = _run("check_compliance.py", "--root", str(tmp_path), "--json")
+    assert result.returncode == 1, result.stderr
+    checks = {row["id"]: row["status"] for row in json.loads(result.stdout)["checks"]}
+    assert checks["files.required.compliance_profile.yaml"] == "pass"
+    assert checks["dirs.required.tests"] == "pass"
+    assert checks["files.recommended.extra.md"] == "warn"
+    assert checks["tests.suite"] == "fail"
+    assert checks["versioning.pyproject"] == "fail"
+    assert checks["manuscript.title"] == "fail"
+    assert checks["manuscript.version"] == "fail"
+
+    markdown = _run("check_compliance.py", "--root", str(tmp_path))
+    assert markdown.returncode == 1, markdown.stderr
+    assert "`tests.suite`" in markdown.stdout
+    assert "`files.recommended.extra.md`" in markdown.stdout
+
+
+@pytest.mark.parametrize("key", ["required_files", "tests"])
+def test_compliance_rejects_invalid_profile_shape(tmp_path, key):
+    from scripts._docxology_standard.compliance import audit_repo
+
+    (tmp_path / "compliance_profile.yaml").write_text(f"{key}: 42\n", encoding="utf-8")
+    with pytest.raises(TypeError, match=key):
+        audit_repo(tmp_path)
 
 
 def test_render_manuscript_recipe_produces_clean_html(tmp_path):
