@@ -8,7 +8,7 @@
   ],
   "title": "Octopussy: FABERGÉ — Special-Agent Mission Software",
   "description": "BOND film package implementing artifact forgery detection (spectral/UV fingerprinting), circus-cover smuggling logistics (min-cost flow), and concealed-device sweep (radiation + mass-anomaly fusion), behind the frozen BOND-API MissionProvider protocol. Deterministic, pure, test-only computation.",
-  "version": "0.1.0",
+  "version": "2026.12.29",
   "license": "MIT",
   "keywords": [
     "artifact forgery detection",

@@ -60,7 +60,7 @@ __all__ = [
 #: Manuscript identity of this film package.
 FILM = "octopussy"
 CODENAME = "FABERGÉ"
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "2026.12.29"
 #: Fixed deterministic seed for every pipeline in this package.
 SEED = 7
 

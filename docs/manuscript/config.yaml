@@ -2,10 +2,12 @@
 # BOND suite film package (Octopussy, 1983; mission codename FABERGÉ).
 # Loaded by scripts/z_generate_manuscript_variables.py (via src/.../manuscript_variables.py).
 
+manuscript_dir: docs/manuscript
+
 paper:
   title: "Octopussy: FABERGÉ — Special-Agent Mission Software"
   subtitle: "Paired Detection: Spectral/UV Forgery Screening and Varnish Dating, Rail Min-Cost Flow and Trainset Circulation, Concealed-Device Sweep and Source Localization"
-  version: "0.1.0"
+  version: "2026.12.29"
   date: "2026-08-04"
 
 authors:
@@ -16,6 +18,7 @@ authors:
     corresponding: true
 
 publication:
+  release_status: unreleased
   # Repository: https://github.com/docxology/bond-octopussy
   # DOI fields are intentionally omitted — no archival release has been minted
   # for this package (see the BOND suite guardrails and the bond-utilities

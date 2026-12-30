@@ -8,6 +8,11 @@ The organizing idea is that a passing test must be *capable of failing*. A
 green suite that could not have gone red proves nothing, so several rules
 below exist specifically to keep assertions falsifiable.
 
+The manuscript tests compare the development version with installed package
+metadata, mission provenance and the paper configuration. They bind the figure
+filenames and logical IDs to the figure generator and compare the scenario
+record with the live pipeline order and seed.
+
 ## Principles
 
 1. **No mock framework.** No `MagicMock`, no `mocker.patch`, no

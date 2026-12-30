@@ -2,16 +2,7 @@
 # Advisory controls only; used as validation inputs for agentic-research gates.
 
 domain: "special-agent investigation software (BOND film package)"
-film: "Octopussy (1983)"
-mission_codename: "FABERGÉ"
-
-concepts:
-  - "artifact forgery detection (spectral/UV fingerprinting)"
-  - "varnish ageing kinetics (surface dating, forgery signal)"
-  - "circus-cover smuggling logistics (min-cost flow)"
-  - "rolling-stock circulation (trainset matching/assignment)"
-  - "concealed nuclear device detection sweep (radiation, shape/mass anomaly)"
-  - "radiation source localization (weighted Gauss-Newton)"
+display_name: "Octopussy (1983) — FABERGÉ"
 
 review_gates:
   - "pytest --cov=src --cov-fail-under=90"
@@ -19,15 +10,17 @@ review_gates:
   - "mypy clean on src/ and scripts/"
   - "no mock frameworks; deterministic fixed-seed computation"
 
-source_policy:
-  deterministic_scenarios: true
-  no_external_runtime_data: true
-  real_data_principle: "all numeric claims are computed or measured, never invented"
+source_policy: |-
+  Use deterministic scenarios without external runtime data.
+  Compute or measure every numeric claim. See data/faberge_scenario.yaml for scope.
 
 artifact_expectations:
-  figures: ["forgery_fingerprints.png", "rail_network.png", "sweep_heatmap.png", "varnish_scatter.png"]
-  manuscript_variables_resolved: true
-  mission_outcome_json: true
+  - output/figures/forgery_fingerprints.png
+  - output/figures/rail_network.png
+  - output/figures/sweep_heatmap.png
+  - output/figures/varnish_scatter.png
+  - output/data/manuscript_variables.json
+  - output/data/mission_outcome.json
 
 benchmark_rubric:
   primary_metric: "forgery disposition consistency across seeds"

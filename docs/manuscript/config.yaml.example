@@ -1,11 +1,14 @@
-# Octopussy: FABERGÉ — Special-Agent Mission Software (reference config)
-# Reference copy of every configurable field for new BOND film packages.
-# Copy to config.yaml and edit; strict mode fails on undefined tokens.
+# Start from the current development snapshot and replace the project identity.
+# Octopussy: FABERGÉ — Special-Agent Mission Software
+# BOND suite film package (Octopussy, 1983; mission codename FABERGÉ).
+# Loaded by scripts/z_generate_manuscript_variables.py (via src/.../manuscript_variables.py).
+
+manuscript_dir: docs/manuscript
 
 paper:
   title: "Octopussy: FABERGÉ — Special-Agent Mission Software"
-  subtitle: "Spectral/UV Forgery Detection, Circus-Cover Logistics, and Concealed-Device Sweep"
-  version: "0.1.0"
+  subtitle: "Paired Detection: Spectral/UV Forgery Screening and Varnish Dating, Rail Min-Cost Flow and Trainset Circulation, Concealed-Device Sweep and Source Localization"
+  version: "2026.12.29"
   date: "2026-08-04"
 
 authors:
@@ -16,16 +19,33 @@ authors:
     corresponding: true
 
 publication:
+  release_status: unreleased
+  # Repository: https://github.com/docxology/bond-octopussy
+  # DOI fields are intentionally omitted — no archival release has been minted
+  # for this package (see the BOND suite guardrails and the bond-utilities
+  # phase-1 record).
   github_repository: "docxology/bond-octopussy"
   journal: "BOND Mission Software Series"
   year: "2026"
 
 keywords:
   - "artifact forgery detection"
-  - "spectral fingerprinting"
+  - "spectral unmixing"
+  - "non-negative least squares"
+  - "UV fluorescence"
+  - "varnish ageing kinetics"
+  - "Beer-Lambert absorption"
   - "min-cost flow"
+  - "rail logistics"
+  - "bipartite matching"
+  - "minimum path cover"
+  - "assignment problem"
   - "radiation anomaly detection"
+  - "mass anomaly screening"
   - "concealed device detection"
+  - "source localization"
+  - "Gauss-Newton nonlinear least squares"
+  - "deterministic computation"
 
 metadata:
   license: "MIT"
@@ -42,3 +62,14 @@ render:
 testing:
   max_test_failures: 0
   max_project_test_failures: 0
+
+files:
+  - resolved/00_abstract.md
+  - resolved/01_introduction.md
+  - resolved/02_methodology.md
+  - resolved/03_results.md
+  - resolved/04_conclusion.md
+  - resolved/05_experimental_setup.md
+  - resolved/06_reproducibility.md
+  - resolved/07_scope_and_related_work.md
+  - resolved/99_references.md

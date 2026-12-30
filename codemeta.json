@@ -4,6 +4,8 @@
   "name": "Octopussy: FABERGÉ — Special-Agent Mission Software",
   "codeRepository": "https://github.com/docxology/bond-octopussy",
   "dateCreated": "2026-08-04",
+  "dateModified": "2026-12-29",
+  "version": "2026.12.29",
   "license": "https://spdx.org/licenses/MIT",
   "programmingLanguage": "Python",
   "runtimePlatform": "Python 3",

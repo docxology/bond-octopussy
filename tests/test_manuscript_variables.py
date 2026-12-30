@@ -324,8 +324,30 @@ def test_validation_configs_match_live_pipelines_and_figures():
     }
 
     profile = yaml.safe_load((ROOT / "domain_profile.yaml").read_text(encoding="utf-8"))
-    assert tuple(profile["artifact_expectations"]["figures"]) == FIGURES
+    paths = profile["artifact_expectations"]
+    assert tuple(path for path in paths if path.endswith(".png")) == tuple(f"output/figures/{name}" for name in FIGURES)
+    assert "output/data/mission_outcome.json" in paths
+    assert "output/data/manuscript_variables.json" in paths
 
+    scenario = yaml.safe_load((ROOT / "data" / "faberge_scenario.yaml").read_text(encoding="utf-8"))
+    assert tuple(scenario["mission"]["pipelines"]) == mission.PIPELINES
+    assert scenario["mission"]["seed"] == profile["benchmark_rubric"]["deterministic_seed"] == mission.SEED
     plan = yaml.safe_load((ROOT / "experiment_plan.yaml").read_text(encoding="utf-8"))
-    assert tuple(plan["mission"]["pipelines"]) == mission.PIPELINES
-    assert tuple(plan["expected_figures"]) == FIGURES
+    assert plan["conditions"][0]["name"] == scenario["mission"]["codename"] == mission.CODENAME
+    assert plan["metrics"]["primary"]["name"] == profile["benchmark_rubric"]["primary_metric"]
+    assert tuple(plan["expected_figures"]) == tuple("fig:" + Path(name).stem.replace("_", "-") for name in FIGURES)
+    for name in FIGURES:
+        figure = ROOT / "docs" / "manuscript" / "figures" / name
+        snapshot = ROOT / "docs" / "manuscript" / "resolved" / "figures" / name
+        assert figure.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+        assert figure.read_bytes() == snapshot.read_bytes()
+
+
+def test_package_and_report_versions_agree():
+    """Detect stale distribution metadata or mission provenance after a version change."""
+    from importlib.metadata import version
+
+    from octopussy import __version__, mission
+    from octopussy.manuscript_variables import generate_variables
+
+    assert version("octopussy") == __version__ == mission.PACKAGE_VERSION == generate_variables()["FABERGE_VERSION"]
